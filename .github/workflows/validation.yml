@@ -1,0 +1,90 @@
+name: KreaStudio validation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-browser:
+    name: Web browser smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local web server
+        run: |
+          python3 -m http.server 4173 --directory web > /tmp/krea-web.log 2>&1 &
+          echo $! > /tmp/krea-web.pid
+      - name: Test desktop and mobile editor
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+
+          const browser = await chromium.launch({ headless: true });
+          const errors = [];
+          try {
+            const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+            desktop.on('pageerror', error => errors.push(error.message));
+            await desktop.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+            await desktop.locator('#designCanvas').waitFor({ state: 'visible' });
+            const desktopCanvas = await desktop.locator('#designCanvas').boundingBox();
+            assert.ok(desktopCanvas && desktopCanvas.width > 0 && desktopCanvas.height > 0, 'Desktop canvas must be visible');
+            await desktop.locator('#addDiamond').click();
+            await desktop.locator('#layerList .layer-name', { hasText: 'Losange' }).waitFor();
+            assert.equal(await desktop.locator('#layerList .layer-name').count(), 1, 'Desktop should create one editable shape layer');
+
+            const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+            mobile.on('pageerror', error => errors.push(error.message));
+            await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+            await mobile.locator('#designCanvas').waitFor({ state: 'visible' });
+            const mobileCanvas = await mobile.locator('#designCanvas').boundingBox();
+            assert.ok(mobileCanvas && mobileCanvas.width > 0 && mobileCanvas.height > 0, 'Mobile canvas must be visible');
+            await mobile.locator('#openLeft').click();
+            await mobile.locator('#addHexagon').click();
+            await mobile.locator('#layerList .layer-name', { hasText: 'Hexagone' }).waitFor();
+            assert.equal(await mobile.locator('#layerList .layer-name').count(), 1, 'Mobile should create one editable shape layer');
+
+            assert.deepEqual(errors, [], 'No uncaught JavaScript errors should occur');
+            console.log('PASS: desktop canvas + diamond layer; mobile canvas + hexagon layer; no uncaught page errors.');
+          } finally {
+            await browser.close();
+          }
+          NODE
+
+  android-build:
+    name: Android debug APK build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsk-kreastudio-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
