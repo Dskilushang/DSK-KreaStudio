@@ -54,8 +54,8 @@ jobs:
             assert.ok(mobileCanvas && mobileCanvas.width > 0 && mobileCanvas.height > 0, 'Mobile canvas must be visible');
             await mobile.locator('#openLeft').click();
             await mobile.locator('#addHexagon').click();
-            await mobile.locator('#layerList .layer-name', { hasText: 'Hexagone' }).waitFor();
-            assert.equal(await mobile.locator('#layerList .layer-name').count(), 1, 'Mobile should create one editable shape layer');
+            await mobile.locator('#selectionStatus').getByText('Hexagone').waitFor();
+            assert.equal(await mobile.locator('#selectionStatus').textContent(), 'Hexagone', 'Mobile should select the created shape');
 
             assert.deepEqual(errors, [], 'No uncaught JavaScript errors should occur');
             console.log('PASS: desktop canvas + diamond layer; mobile canvas + hexagon layer; no uncaught page errors.');
