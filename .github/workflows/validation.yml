@@ -85,6 +85,14 @@ jobs:
             await desktop.locator('#redoBtn').click();
             assert.equal(await desktop.locator('#objectInspector input[type="range"]').first().inputValue(), '45', 'Redo should restore rotation');
 
+            await desktop.locator('#addRect').click();
+            assert.ok(await desktop.locator('#objectInspector').getByText('Arrondi du rectangle').isVisible(), 'Rectangle inspector should expose corner rounding');
+            await desktop.locator('#addLine').click();
+            assert.ok(await desktop.locator('#objectInspector [data-prop="fill"]').isHidden(), 'Line inspector should hide fill color');
+            assert.ok(await desktop.locator('#objectInspector [data-prop="fill-enabled"]').isHidden(), 'Line inspector should hide fill toggle');
+            assert.ok(await desktop.locator('#objectInspector [data-prop="stroke"]').isVisible(), 'Line inspector should expose stroke color');
+            assert.ok(await desktop.locator('#objectInspector').getByText('Arrondi du rectangle').isHidden(), 'Non-rectangle inspector should hide corner rounding');
+
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
             await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
