@@ -134,6 +134,23 @@ jobs:
             await mobile.locator('#addHexagon').click();
             await mobile.locator('#selectionStatus').getByText('Hexagone').waitFor();
             assert.equal(await mobile.locator('#selectionStatus').textContent(), 'Hexagone', 'Mobile should select the created shape');
+            assert.ok(await mobile.locator('#rightPanel').evaluate(el => el.classList.contains('open')), 'Adding an element on mobile should open the inspector');
+            assert.ok(await mobile.locator('#leftPanel').evaluate(el => !el.classList.contains('open')), 'Adding an element on mobile should close the tools drawer');
+
+            await mobile.locator('#openLeft').click();
+            await mobile.locator('button[data-lefttab="elements"]').click();
+            await mobile.locator('#addHeading').click();
+            const mobileTextEditor = mobile.locator('#objectInspector textarea[aria-label="Contenu du texte"]');
+            await mobileTextEditor.waitFor({ state: 'visible' });
+            await mobileTextEditor.fill('Titre modifiable sur Android');
+            assert.equal(await mobile.locator('#layerList .layer-row.selected .layer-name').textContent(), 'Titre modifiable sur Android', 'Mobile title editing should update the layer name');
+            assert.ok(await mobile.locator('#rightPanel').evaluate(el => el.classList.contains('open')), 'Mobile text inspector should remain open after adding a title');
+
+            await mobile.locator('#journalOpenMobile').click();
+            await mobile.locator('#journalBackdrop.open').waitFor({ state: 'visible' });
+            assert.ok(await mobile.locator('#journalTitle').isVisible(), 'Mobile journal shortcut should open the monitoring journal');
+            await mobile.locator('#journalClose').click();
+            assert.ok(await mobile.locator('#journalBackdrop').evaluate(el => !el.classList.contains('open')), 'Mobile journal should close cleanly');
 
             assert.deepEqual(errors, [], 'No uncaught JavaScript errors should occur');
             console.log('PASS: desktop canvas + diamond layer; mobile canvas + hexagon layer; no uncaught page errors.');
