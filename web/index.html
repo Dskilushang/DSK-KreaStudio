@@ -144,7 +144,7 @@ const colors=['#7b5ce1','#f06ba7','#46b6a5','#f1a54a','#243a5a','#e7dfd2','#ffff
 function uid(){return'id-'+Math.random().toString(36).slice(2,10)}
 function cloneObjects(){return JSON.parse(JSON.stringify(state.objects))}
 function snapshot(){history.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected});if(history.length>25)history.shift();future.length=0;updateHistoryButtons()}
-function restoreSnap(s){state.objects=s.objects;state.bg=s.bg;state.w=s.w;state.h=s.h;state.selected=s.selected&&state.objects.some(o=>o.id===s.selected)?s.selected:null;canvas.width=state.w;canvas.height=state.h;state.selected=null;state.magicActive=false;state.magicMask=null;fitCanvas();render();updateLayers();updateInspector();scheduleSave()}
+function restoreSnap(s){state.objects=s.objects;state.bg=s.bg;state.w=s.w;state.h=s.h;state.selected=s.selected&&state.objects.some(o=>o.id===s.selected)?s.selected:null;canvas.width=state.w;canvas.height=state.h;state.magicActive=false;state.magicMask=null;fitCanvas();render();updateLayers();updateInspector();scheduleSave()}
 function undo(){if(!history.length)return;future.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected});restoreSnap(history.pop());updateHistoryButtons();toast('Annulé')}
 function redo(){if(!future.length)return;history.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected});restoreSnap(future.pop());updateHistoryButtons();toast('Rétabli')}
 function updateHistoryButtons(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled=!future.length}
