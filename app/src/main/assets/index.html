@@ -143,10 +143,10 @@ const canvas=$('designCanvas'),ctx=canvas.getContext('2d'),cache=new Map(),histo
 const colors=['#7b5ce1','#f06ba7','#46b6a5','#f1a54a','#243a5a','#e7dfd2','#ffffff','#181821'];
 function uid(){return'id-'+Math.random().toString(36).slice(2,10)}
 function cloneObjects(){return JSON.parse(JSON.stringify(state.objects))}
-function snapshot(){history.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h});if(history.length>25)history.shift();future.length=0;updateHistoryButtons()}
-function restoreSnap(s){state.objects=s.objects;state.bg=s.bg;state.w=s.w;state.h=s.h;canvas.width=state.w;canvas.height=state.h;state.selected=null;state.magicActive=false;state.magicMask=null;fitCanvas();render();updateLayers();updateInspector();scheduleSave()}
-function undo(){if(!history.length)return;future.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h});restoreSnap(history.pop());updateHistoryButtons();toast('Annulé')}
-function redo(){if(!future.length)return;history.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h});restoreSnap(future.pop());updateHistoryButtons();toast('Rétabli')}
+function snapshot(){history.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected});if(history.length>25)history.shift();future.length=0;updateHistoryButtons()}
+function restoreSnap(s){state.objects=s.objects;state.bg=s.bg;state.w=s.w;state.h=s.h;state.selected=s.selected&&state.objects.some(o=>o.id===s.selected)?s.selected:null;canvas.width=state.w;canvas.height=state.h;state.selected=null;state.magicActive=false;state.magicMask=null;fitCanvas();render();updateLayers();updateInspector();scheduleSave()}
+function undo(){if(!history.length)return;future.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected});restoreSnap(history.pop());updateHistoryButtons();toast('Annulé')}
+function redo(){if(!future.length)return;history.push({objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected});restoreSnap(future.pop());updateHistoryButtons();toast('Rétabli')}
 function updateHistoryButtons(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled=!future.length}
 function toast(s){const n=$('notice');n.textContent=s;n.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>n.style.display='none',2400);$('footerStatus').textContent=s}
 function imageFor(src){if(cache.has(src))return cache.get(src);const img=new Image();img.onload=()=>render();img.src=src;cache.set(src,img);return img}
@@ -189,7 +189,7 @@ canvas.addEventListener('pointerdown',e=>{const p=worldPoint(e);if(state.magicAc
 let o=state.objects.find(x=>x.id===state.selected),handle=o&&!o.hidden&&!o.locked?hitSelectionHandle(o,p):null;
 if(!handle){const hit=hitTest(p);if(hit){selectObject(hit.id);o=hit;handle=!hit.locked?hitSelectionHandle(hit,p):null}else{selectObject(null);drag=null;return}}
 if(!o||o.locked){drag=null;return}
-dragBefore={objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h};
+dragBefore={objects:cloneObjects(),bg:state.bg,w:state.w,h:state.h,selected:state.selected};
 const initial={x:o.x,y:o.y,w:o.w,h:o.h,rotation:o.rotation||0};
 drag={id:o.id,object:o,mode:handle?'handle':'move',handle,px:p.x,py:p.y,initial,centerX:o.x+o.w/2,centerY:o.y+o.h/2,startAngle:Math.atan2(p.y-(o.y+o.h/2),p.x-(o.x+o.w/2)),startRotation:Number(o.rotation)||0};
 try{canvas.setPointerCapture(e.pointerId)}catch{}});

@@ -64,10 +64,26 @@ jobs:
             assert.ok(Number(await shapeWidth.inputValue()) > 500, 'Dragging the southeast handle should increase object width');
             assert.ok(Number(await shapeHeight.inputValue()) > 300, 'Dragging the southeast handle should increase object height');
             assert.ok(Number(await shapeX.inputValue()) >= 0 && Number(await shapeY.inputValue()) >= 0, 'Inspector should expose object position');
+            await desktop.locator('#undoBtn').click();
+            assert.equal(await desktop.locator('[data-transform="width"]').inputValue(), '475', 'Undo should restore the pre-resize width');
+            assert.equal(await desktop.locator('[data-transform="height"]').inputValue(), '270', 'Undo should restore the pre-resize height');
+            assert.ok(await desktop.locator('#layerList .layer-row.selected').count(), 'Undo should preserve the selected layer');
+            await desktop.locator('#redoBtn').click();
+            assert.ok(Number(await desktop.locator('[data-transform="width"]').inputValue()) > 500, 'Redo should restore resized width');
             await shapeX.fill('240');
             assert.equal(await shapeX.inputValue(), '240', 'Editing X should update the selected object');
-            await desktop.locator('#layerList .layer-name', { hasText: 'Losange' }).click();
-            assert.equal(await desktop.locator('[data-transform="x"]').inputValue(), '240', 'Layer selection should keep inspector synchronized');
+            await desktop.locator('#undoBtn').click();
+            assert.equal(await desktop.locator('[data-transform="x"]').inputValue(), '194', 'Undo should restore numeric position');
+            assert.ok(await desktop.locator('#layerList .layer-row.selected').count(), 'Undo should keep the layer selected');
+            await desktop.locator('#redoBtn').click();
+            assert.equal(await desktop.locator('[data-transform="x"]').inputValue(), '240', 'Redo should restore numeric position');
+            const rotation = desktop.locator('#objectInspector input[type="range"]').first();
+            await rotation.evaluate(el => { el.value = '45'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+            assert.equal(await rotation.inputValue(), '45', 'Rotation control should update the selected object');
+            await desktop.locator('#undoBtn').click();
+            assert.equal(await desktop.locator('#objectInspector input[type="range"]').first().inputValue(), '0', 'Undo should restore rotation and preserve selection');
+            await desktop.locator('#redoBtn').click();
+            assert.equal(await desktop.locator('#objectInspector input[type="range"]').first().inputValue(), '45', 'Redo should restore rotation');
 
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
