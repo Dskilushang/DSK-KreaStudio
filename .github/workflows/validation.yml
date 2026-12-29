@@ -93,6 +93,25 @@ jobs:
             assert.ok(await desktop.locator('#objectInspector [data-prop="stroke"]').isVisible(), 'Line inspector should expose stroke color');
             assert.ok(await desktop.locator('#objectInspector').getByText('Arrondi du rectangle').isHidden(), 'Non-rectangle inspector should hide corner rounding');
 
+            await desktop.locator('#addHeading').click();
+            const textEditor = desktop.locator('#objectInspector textarea[aria-label="Contenu du texte"]');
+            await textEditor.waitFor({ state: 'visible' });
+            await textEditor.fill('Titre de test synchronisé');
+            assert.equal(await desktop.locator('#layerList .layer-name').last().textContent(), 'Titre de test synchronisé', 'Text edits should update the layer name');
+            assert.equal(await desktop.locator('#selectionStatus').textContent(), 'Titre de test synchronisé', 'Text edits should update the selection status');
+            await desktop.locator('#undoBtn').click();
+            assert.equal(await desktop.locator('#objectInspector textarea[aria-label="Contenu du texte"]').inputValue(), 'Votre titre', 'Undo should restore the previous text');
+            assert.equal(await desktop.locator('#selectionStatus').textContent(), 'Votre titre', 'Undo should restore the selected text layer name');
+            await desktop.locator('#redoBtn').click();
+            assert.equal(await desktop.locator('#objectInspector textarea[aria-label="Contenu du texte"]').inputValue(), 'Titre de test synchronisé', 'Redo should restore edited text');
+            const fontSize = desktop.locator('#objectInspector input[aria-label="Taille du texte"]');
+            await fontSize.fill('420');
+            assert.equal(await fontSize.inputValue(), '300', 'Text size should be capped at 300 px');
+            await desktop.locator('#undoBtn').click();
+            assert.equal(await desktop.locator('#objectInspector input[aria-label="Taille du texte"]').inputValue(), '92', 'Undo should restore the previous font size');
+            await desktop.locator('#redoBtn').click();
+            assert.equal(await desktop.locator('#objectInspector input[aria-label="Taille du texte"]').inputValue(), '300', 'Redo should restore the capped font size');
+
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
             await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
