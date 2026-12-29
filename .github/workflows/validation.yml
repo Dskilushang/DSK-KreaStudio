@@ -97,7 +97,7 @@ jobs:
             const textEditor = desktop.locator('#objectInspector textarea[aria-label="Contenu du texte"]');
             await textEditor.waitFor({ state: 'visible' });
             await textEditor.fill('Titre de test synchronisé');
-            assert.equal(await desktop.locator('#layerList .layer-name').last().textContent(), 'Titre de test synchronisé', 'Text edits should update the layer name');
+            assert.equal(await desktop.locator('#layerList .layer-row.selected .layer-name').textContent(), 'Titre de test synchronisé', 'Text edits should update the selected layer name');
             assert.equal(await desktop.locator('#selectionStatus').textContent(), 'Titre de test synchronisé', 'Text edits should update the selection status');
             await desktop.locator('#undoBtn').click();
             assert.equal(await desktop.locator('#objectInspector textarea[aria-label="Contenu du texte"]').inputValue(), 'Votre titre', 'Undo should restore the previous text');
