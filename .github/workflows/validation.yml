@@ -56,10 +56,18 @@ jobs:
             await desktop.mouse.move(handleX + 72 * scale, handleY + 54 * scale, { steps: 5 });
             await desktop.mouse.up();
             await desktop.waitForTimeout(100);
-            const shapeDimensions = desktop.locator('#objectInspector input[type="number"]');
-            await shapeDimensions.first().waitFor({ state: 'visible' });
-            assert.ok(Number(await shapeDimensions.nth(0).inputValue()) > 500, 'Dragging the southeast handle should increase object width');
-            assert.ok(Number(await shapeDimensions.nth(1).inputValue()) > 300, 'Dragging the southeast handle should increase object height');
+            const shapeWidth = desktop.locator('[data-transform="width"]');
+            const shapeHeight = desktop.locator('[data-transform="height"]');
+            const shapeX = desktop.locator('[data-transform="x"]');
+            const shapeY = desktop.locator('[data-transform="y"]');
+            await shapeWidth.waitFor({ state: 'visible' });
+            assert.ok(Number(await shapeWidth.inputValue()) > 500, 'Dragging the southeast handle should increase object width');
+            assert.ok(Number(await shapeHeight.inputValue()) > 300, 'Dragging the southeast handle should increase object height');
+            assert.ok(Number(await shapeX.inputValue()) >= 0 && Number(await shapeY.inputValue()) >= 0, 'Inspector should expose object position');
+            await shapeX.fill('240');
+            assert.equal(await shapeX.inputValue(), '240', 'Editing X should update the selected object');
+            await desktop.locator('#layerList .layer-name', { hasText: 'Losange' }).click();
+            assert.equal(await desktop.locator('[data-transform="x"]').inputValue(), '240', 'Layer selection should keep inspector synchronized');
 
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
