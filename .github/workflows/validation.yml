@@ -42,6 +42,7 @@ jobs:
             await desktop.locator('#designCanvas').waitFor({ state: 'visible' });
             const desktopCanvas = await desktop.locator('#designCanvas').boundingBox();
             assert.ok(desktopCanvas && desktopCanvas.width > 0 && desktopCanvas.height > 0, 'Desktop canvas must be visible');
+            await desktop.locator('button[data-lefttab="elements"]').click();
             await desktop.locator('#addDiamond').click();
             await desktop.locator('#layerList .layer-name', { hasText: 'Losange' }).waitFor();
             assert.equal(await desktop.locator('#layerList .layer-name').count(), 1, 'Desktop should create one editable shape layer');
@@ -53,6 +54,7 @@ jobs:
             const mobileCanvas = await mobile.locator('#designCanvas').boundingBox();
             assert.ok(mobileCanvas && mobileCanvas.width > 0 && mobileCanvas.height > 0, 'Mobile canvas must be visible');
             await mobile.locator('#openLeft').click();
+            await mobile.locator('button[data-lefttab="elements"]').click();
             await mobile.locator('#addHexagon').click();
             await mobile.locator('#selectionStatus').getByText('Hexagone').waitFor();
             assert.equal(await mobile.locator('#selectionStatus').textContent(), 'Hexagone', 'Mobile should select the created shape');
