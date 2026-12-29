@@ -39,6 +39,8 @@ jobs:
             const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
             desktop.on('pageerror', error => errors.push(error.message));
             await desktop.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+            await desktop.locator('#homeScreen').waitFor({ state: 'visible' });
+            assert.ok(await desktop.locator('#homeCreateBlank').isVisible(), 'Home screen should offer a create action');
             await desktop.locator('#homeOpenEditor').click();
             await desktop.locator('#designCanvas').waitFor({ state: 'visible' });
             const desktopCanvas = await desktop.locator('#designCanvas').boundingBox();
@@ -127,6 +129,8 @@ jobs:
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
             await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
+            await mobile.locator('#homeScreen').waitFor({ state: 'visible' });
+            assert.ok(await mobile.locator('#homeCreateBlank').isVisible(), 'Mobile home screen should offer a create action');
             await mobile.locator('#homeOpenEditor').click();
             await mobile.locator('#designCanvas').waitFor({ state: 'visible' });
             const mobileCanvas = await mobile.locator('#designCanvas').boundingBox();
