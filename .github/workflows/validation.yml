@@ -46,6 +46,20 @@ jobs:
             await desktop.locator('#addDiamond').click();
             await desktop.locator('#layerList .layer-name', { hasText: 'Losange' }).waitFor();
             assert.equal(await desktop.locator('#layerList .layer-name').count(), 1, 'Desktop should create one editable shape layer');
+            const canvasBox = await desktop.locator('#designCanvas').boundingBox();
+            assert.ok(canvasBox, 'Desktop canvas bounds should be available');
+            const scale = canvasBox.width / 1080;
+            const handleX = canvasBox.x + (194.4 + 475.2) * scale;
+            const handleY = canvasBox.y + (388.8 + 270) * scale;
+            await desktop.mouse.move(handleX, handleY);
+            await desktop.mouse.down();
+            await desktop.mouse.move(handleX + 72 * scale, handleY + 54 * scale, { steps: 5 });
+            await desktop.mouse.up();
+            await desktop.waitForTimeout(100);
+            const shapeDimensions = desktop.locator('#objectInspector input[type="number"]');
+            await shapeDimensions.first().waitFor({ state: 'visible' });
+            assert.ok(Number(await shapeDimensions.nth(0).inputValue()) > 500, 'Dragging the southeast handle should increase object width');
+            assert.ok(Number(await shapeDimensions.nth(1).inputValue()) > 300, 'Dragging the southeast handle should increase object height');
 
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
