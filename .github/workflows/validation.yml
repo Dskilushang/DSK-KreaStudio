@@ -112,6 +112,17 @@ jobs:
             await desktop.locator('#redoBtn').click();
             assert.equal(await desktop.locator('#objectInspector input[aria-label="Taille du texte"]').inputValue(), '300', 'Redo should restore the capped font size');
 
+            await desktop.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { message: 'Erreur simulée pour test du journal' })));
+            await desktop.locator('#journalOpen').click();
+            await desktop.locator('#journalOutput').getByText('Erreur simulée pour test du journal').waitFor();
+            assert.ok((await desktop.locator('#journalOutput').textContent()).includes('Application démarrée'), 'Journal should include startup event');
+            await desktop.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://127.0.0.1:4173' });
+            await desktop.locator('#journalCopy').click();
+            const copiedReport = await desktop.evaluate(() => navigator.clipboard.readText());
+            assert.ok(copiedReport.includes('Erreur simulée pour test du journal'), 'Copied report should include captured errors');
+            assert.ok(copiedReport.includes('DSK KreaStudio'), 'Copied report should include app metadata');
+            await desktop.locator('#journalClose').click();
+
             const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
             mobile.on('pageerror', error => errors.push(error.message));
             await mobile.goto('http://127.0.0.1:4173', { waitUntil: 'load' });
